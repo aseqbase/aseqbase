@@ -1078,6 +1078,16 @@ function eraseResponse(): bool|null
 	return null;
 }
 
+function openResponse($status = null)
+{
+	eraseResponse(); // Clean any remaining output buffers
+	responseStatus($status ?? 200);
+	responseHeader("Connection", "close");
+}
+function closeResponse()
+{
+		finalize();
+}
 #endregion 
 
 

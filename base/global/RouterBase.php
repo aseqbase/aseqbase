@@ -162,13 +162,12 @@ class RouterBase extends ArrayObject
     public function ToString()
     {
         ob_start();
-        $output = $this->Render();
+        $output = $this->Handle();
         return ob_get_clean() ?? $output;
     }
 
     /**
      * Refresh all properties, have no effect on routes
-     * @return
      */
     public function Initial($pattern = null, $method = null)
     {
@@ -188,7 +187,6 @@ class RouterBase extends ArrayObject
     /**
      * If condition be true
      * @param $condition if condition
-     * @return
      */
     public function if($condition)
     {
@@ -199,7 +197,6 @@ class RouterBase extends ArrayObject
     /**
      * Else or Else if condition
      * @param $condition else if condition (optional)
-     * @return
      */
     public function else($condition = null)
     {
@@ -209,7 +206,6 @@ class RouterBase extends ArrayObject
     }
     /**
      * And condition to change update ability
-     * @return
      */
     public function and($condition)
     {
@@ -218,7 +214,6 @@ class RouterBase extends ArrayObject
     }
     /**
      * Or condition to change update ability
-     * @return
      */
     public function or($condition)
     {
@@ -227,7 +222,6 @@ class RouterBase extends ArrayObject
     }
     /**
      * Reset conditions to able you update routes
-     * @return
      */
     public function anyway()
     {
@@ -240,7 +234,6 @@ class RouterBase extends ArrayObject
      * @example ->Post()->Switch()
      * @example ->Delete()->Switch()
      * @example ->Switch("Get")
-     * @return
      */
     public function Switch($method = null)
     {
@@ -256,7 +249,6 @@ class RouterBase extends ArrayObject
     /**
      * To set routing of the request
      * @param mixed $pattern Url or Regex Pattern @example "/^\/post(?=\/|\\\|\?|#|@|$)/i"
-     * @return
      */
     public function On($pattern = null)
     {
@@ -267,7 +259,6 @@ class RouterBase extends ArrayObject
     /**
      * To set routing of the request
      * @param int|string|null $method 0: ALL, 1:GET, 2:POST, 3:PUT, 4:FILE, 5:PATCH, 6:DELETE
-     * @return
      */
     public function Set($method = null, $handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -281,7 +272,6 @@ class RouterBase extends ArrayObject
     /**
      * Remove the current pattern from the current or defined method
      * @param int|string|null $method 0: ALL, 1:GET, 2:POST, 3:PUT, 4:FILE, 5:PATCH, 6:DELETE
-     * @return
      */
     public function Unset($method = null)
     {
@@ -291,7 +281,6 @@ class RouterBase extends ArrayObject
     }
     /**
      * Remove the current pattern from all methods
-     * @return
      */
     public function Reset()
     {
@@ -302,7 +291,6 @@ class RouterBase extends ArrayObject
     }
     /**
      * Remove all patterns from all methods
-     * @return
      */
     public function Clear()
     {
@@ -315,7 +303,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route for the current request method and pattern
      * @param mixed $handler A route name or handeler function
-     * @return
      */
     public function Route($handler, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -337,7 +324,6 @@ class RouterBase extends ArrayObject
      * Add new route for all other requests methods
      * Leave null to clear other requests
      * @param mixed $handler A route name or handeler function, Leave null to clear other requests
-     * @return
      */
     public function Rest($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -364,7 +350,6 @@ class RouterBase extends ArrayObject
      * @param string|null|callable $handler A route name or a handeler function or null for default routing by route directory
      * @param mixed $data The passed data 
      * @param string|null|int $alternative An alternative route name
-     * @return
      */
     public function Default($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -390,7 +375,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route for ALL requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function All($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -399,7 +383,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the GET requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Get($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -408,7 +391,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the POST requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Post($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -417,7 +399,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the PUT requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Put($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -426,7 +407,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the FILE requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function File($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -435,7 +415,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the PATCH requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Patch($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -444,7 +423,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the DELETE requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Delete($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -453,7 +431,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the STREAM requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Stream($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -462,7 +439,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the INTERNAL requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function Internal($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {
@@ -471,7 +447,6 @@ class RouterBase extends ArrayObject
     /**
      * Add new route to the EXTERNAL requests
      * @param string|callable $handler A route name or a handeler function
-     * @return
      */
     public function External($handler = null, mixed $data = null, bool $print = true, int $origin = 0, int $depth = 99, string|null $alternative = null, $default = null)
     {

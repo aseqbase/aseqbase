@@ -774,7 +774,7 @@ class Convert
     /**
      * Get the DateTime as a String type suitable to save or send to the databases
      */
-    public static function ToDateTimeString(string|null $dateTimeFormat = null, $dateTime = null, \DateTimeZone|null $dateTimeZone = null)
+    public static function ToDateTimeString($dateTime = null, string|null $dateTimeFormat = null, \DateTimeZone|null $dateTimeZone = null)
     {
         return self::ToDateTime($dateTime, $dateTimeZone)->format($dateTimeFormat ?? "Y-m-d H:i:s");
     }
