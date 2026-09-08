@@ -274,7 +274,7 @@ class Script
                                 const data = event.target.result;
                                 const totalChunks = Math.ceil(data.byteLength / chunksSize);
                                 for(let i = 0; i < totalChunks; i++) {
-                                    chunkData = data.slice(i * chunksSize, (i + 1) * chunksSize);
+                                    let chunkData = data.slice(i * chunksSize, (i + 1) * chunksSize);
                                     chunkData = new Uint8Array(chunkData);
                                     // for(let j = 0; j < chunkData.length; j++)
                                     //     chunkData[j] = String.fromCharCode(chunkData[j]);
@@ -282,14 +282,14 @@ class Script
                                     //chunkData = encrypt(chunkData, " . self::Convert(getClientCode()) . ");
                                     chunkData = btoa(chunkData);
                                     " . self::Send($method, $target, [
-                        "name" => "\${file.name}",
-                        "size" => "\${file.size}",
-                        "chunk" => "\${i}",
-                        "total" => "\${totalChunks}",
-                        "number" => "\${number}",
-                        "count" => "\${count}",
-                        "data" => "\${encodeURIComponent(chunkData)}"
-                    ], null, $successScript, $errorScript, $messageScript, $progressScript, $timeout, true) . ";
+                                    "name" => "\${file.name}",
+                                    "size" => "\${file.size}",
+                                    "chunk" => "\${i}",
+                                    "total" => "\${totalChunks}",
+                                    "number" => "\${number}",
+                                    "count" => "\${count}",
+                                    "data" => "\${encodeURIComponent(chunkData)}"
+                                ], null, $successScript, $errorScript, $messageScript, $progressScript, $timeout, true) . ";
                                 }
                             });
                             reader.readAsArrayBuffer(file);

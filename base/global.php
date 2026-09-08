@@ -575,7 +575,8 @@ function upload($sourcePath = null, ?string $name = null, $type = null, null|str
 	header('Expires: 0');
 	header('Cache-Control: must-revalidate');
 	header('Pragma: public');
-	if ($encoding)
+	$isTextDownload = is_string($type) && preg_match('/^(?:text\/|application\/(?:json|xml|javascript|x-javascript|x-web-application|x-www-form-urlencoded)|image\/svg\+xml|font\/|audio\/mpeg|video\/)/i', trim($type));
+	if ($encoding && $isTextDownload)
 		response("\xEF\xBB\xBF");
 	readfile($sourcePath);
 	finalize();
@@ -615,7 +616,8 @@ function uploadContent($content, $name = null, $type = null, ?string $encoding =
 	header('Expires: 0');
 	header('Cache-Control: must-revalidate');
 	header('Pragma: public');
-	if ($encoding)
+	$isTextDownload = is_string($type) && preg_match('/^(?:text\/|application\/(?:json|xml|javascript|x-javascript|x-web-application|x-www-form-urlencoded)|image\/svg\+xml|font\/|audio\/mpeg|video\/)/i', trim($type));
+	if ($encoding && $isTextDownload)
 		response("\xEF\xBB\xBF");
 	deliver($content);
 }
@@ -685,28 +687,45 @@ function downloadFile($destPath = null, $extensions = null, $minSize = null, $ma
 	if (!$object || !is_array($object))
 		return null;
 
-	$objectName = get($object, "name");
+	if (!isset($object["name"]) && !isset($object["tmp_name"])) {
+		foreach ($object as $value) {
+			if (is_array($value) && (isset($value["name"]) || isset($value["tmp_name"]))) {
+				$object = $value;
+				break;
+			}
+		}
+	}
+
+	$objectName = get($object, "name") ?: basename(get($object, "tmp_name") ?: "");
 	if (!$objectName)
-		throw new \SilentException("The 'file name' is not 'acceptable'!");
+		throw new \SilentException("The 'file name' is not 'correct'!");
 	$allow = true;
 	foreach (($extensions ?? \_::$Back->GetAcceptableFormats()) as $ext)
 		if ($allow = endsWith($objectName, $ext))
 			break;
 	if (!$allow)
 		throw new \SilentException("The 'file format' is not 'acceptable'!");
-	$objectSize = get($object, "size");
+
+	$sourcePath = get($object, "tmp_name");
+	$objectSize = get($object, "size") ?? ($sourcePath && is_file($sourcePath) ? filesize($sourcePath) : null);
 	if ($objectSize)
 		if ($objectSize < ($minSize ?? \_::$Back->MinimumFileSize))
 			throw new \SilentException("The 'file size' is 'smaller than' " . Convert::ToCompactNumber(\_::$Back->MinimumFileSize) . "B!");
 		elseif ($objectSize > ($maxSize ?? \_::$Back->MaximumFileSize))
 			throw new \SilentException("The 'file size' is 'bigger than' " . Convert::ToCompactNumber(\_::$Back->MaximumFileSize) . "B!");
 
-	if (is_array($object))
-		$object = get($object, "data");
-	if (!$object)
-		throw new \SilentException("The 'file data' is not 'available'!");
-
-	$object = base64_decode(urldecode($object));
+	if ($sourcePath && is_file($sourcePath)) {
+		$bytes = file_get_contents($sourcePath);
+		if ($bytes === false)
+			throw new \SilentException("The 'file data' is not 'available'!");
+		$object = $bytes;
+	} else {
+		if (is_array($object))
+			$object = get($object, "data");
+		if (!$object)
+			throw new \SilentException("The 'file data' is not 'available'!");
+		$object = base64_decode(urldecode($object));
+	}
 
 	$contentResult = false;
 	if ($destPath === true) {
@@ -751,7 +770,7 @@ function downloadStream($destPath = null, $extensions = null, $minSize = null, $
 	if (!$object || !is_array($object))
 		return null;
 
-	$objectName = preg_replace("/[\\\/\:\*\?\"\<\>\|]/", "_", get($object, "name"));
+	$objectName = preg_replace("/[\/\:\*\?\"\<\>\|\\\]/", "_", get($object, "name"));
 	if (!$objectName)
 		throw new \SilentException("The 'file name' is not 'acceptable'!");
 	$allow = true;

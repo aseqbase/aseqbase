@@ -2,7 +2,6 @@
 namespace MiMFa\Library;
 
 use DateTime;
-use RecursiveDirectoryIterator;
 
 /**
  * A simple library to work by the local files and folders
@@ -535,7 +534,6 @@ class Storage
 	 * except that this returns the file in a string,
 	 * starting at the specified offset up to length bytes. On failure, this will return false.
 	 * @param $path The relative file or directory path
-	 * @param int $depth How much layers it should iterate to find the correct address
 	 * @param int $offset [optional] The offset where the reading starts.
 	 * @param int|null $length [optional] Maximum length of data read. The default is to read until end of file is reached.
 	 * @return string|false|null The function returns the read data or false on failure or null if could not find the file.
