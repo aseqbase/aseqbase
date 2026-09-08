@@ -28,15 +28,15 @@ class Bootstrap
             self::$Configurations["Origin"] = [];
 
         [$host, $port] = explode(":", isset(self::$Configurations["Origin"]["Host"]) ? self::$Configurations["Origin"]["Host"] . ":" : "localhost:8000");
-        $host = (self::$Arguments["host"] ?? $host) ?: "localhost";
-        $port = (self::$Arguments["port"] ?? $port) ?: "8000";
-        $db = self::$Arguments["db"] ?? self::$Arguments["database"] ?? "MySQL";
+        $host = preg_replace("/[^A-Za-z0-9\.\-]/", "", (self::$Arguments["host"] ?? $host) ?: "localhost");
+        $port = preg_replace("/[^0-9]/", "", (self::$Arguments["port"] ?? $port) ?: "8000");
+        $db = preg_replace("/[^A-Za-z0-9_\- ]/", "", self::$Arguments["db"] ?? self::$Arguments["database"] ?? "MySQL");
 
         self::$ServerPID = 0;
 
         if (strncasecmp(PHP_OS, 'WIN', 3) === 0) {
-            pclose(popen("start /B php -S $host:$port", "r"));
-            exec("net start $db");
+            pclose(popen("start /B php -S " . escapeshellarg($host . ":" . $port), "r"));
+            exec("net start " . escapeshellarg($db));
             exec('php index.php');
 
             self::SetSuccess("Server started on $host:$port. Please manually note and store the PID, or end the 'CLI' task to stop it.");
@@ -69,26 +69,27 @@ class Bootstrap
             return;
         }
 
-        $db = self::$Arguments["db"] ?? self::$Arguments["database"] ?? "MySQL"; // Assuming DB argument is available/same logic
+        $db = preg_replace("/[^A-Za-z0-9_\- ]/", "", self::$Arguments["db"] ?? self::$Arguments["database"] ?? "MySQL");
+        $pid = preg_replace("/[^0-9]/", "", (string) self::$ServerPID);
 
         if (strncasecmp(PHP_OS, 'WIN', 3) === 0) {
-            exec("taskkill /F /PID " . self::$ServerPID, $output, $returnVar);
+            exec("taskkill /F /PID " . escapeshellarg($pid), $output, $returnVar);
 
             if ($returnVar === 0)
                 self::SetSuccess("Successfully terminated server process with the PID: " . self::$ServerPID);
             else
                 self::SetError("Failed to terminate process with PID: " . self::$ServerPID . " (Return Code: $returnVar). It might already be stopped.");
 
-            exec("net stop $db");
+            exec("net stop " . escapeshellarg($db));
 
         } else {
-            exec("kill -9 " . self::$ServerPID, $output, $returnVar);
+            exec("kill -9 " . escapeshellarg($pid), $output, $returnVar);
 
             if ($returnVar === 0)
                 self::SetSuccess("Successfully terminated server process with the PID: " . self::$ServerPID);
             else
                 self::SetError("Failed to terminate process with PID: " . self::$ServerPID . " (Return Code: $returnVar). It might already be stopped.");
-            exec("sudo service $db stop");
+            exec("sudo service " . escapeshellarg($db) . " stop");
         }
 
         unset(self::$Configurations["ServerPID"]);

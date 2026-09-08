@@ -146,6 +146,10 @@ function send($method = null, $url = null, mixed $data = [], array|null $options
 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true); // Return the response as a string
 	curl_setopt($curl, CURLOPT_TIMEOUT, $timeout); // Set a timeout to avoid hanging indefinitely
 	curl_setopt($curl, CURLOPT_POSTFIELDS, is_array($data) ? http_build_query($data) : $data); // Data to be posted
+	curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+	curl_setopt($curl, CURLOPT_MAXREDIRS, 10);
+	curl_setopt($curl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+	curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	if (!is_null($secure)) {
 		curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, $secure);
 		curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, $secure);
@@ -176,6 +180,10 @@ function sendGet($url = null, mixed $data = [], array|null $options = null, arra
 	curl_setopt($curl, CURLOPT_URL, $urlWithParams);
 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
 	curl_setopt($curl, CURLOPT_TIMEOUT, $timeout); // Set a timeout to avoid hanging indefinitely
+	curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+	curl_setopt($curl, CURLOPT_MAXREDIRS, 10);
+	curl_setopt($curl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+	curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	if (!is_null($secure)) {
 		curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, $secure);
 		curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, $secure);
@@ -205,6 +213,10 @@ function sendPost($url = null, mixed $data = [], array|null $options = null, arr
 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true); // Return the response as a string
 	curl_setopt($curl, CURLOPT_TIMEOUT, $timeout); // Set a timeout to avoid hanging indefinitely
 	curl_setopt($curl, CURLOPT_POSTFIELDS, is_array($data) ? http_build_query($data) : $data); // Data to be posted
+	curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+	curl_setopt($curl, CURLOPT_MAXREDIRS, 10);
+	curl_setopt($curl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+	curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	if (!is_null($secure)) {
 		curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, $secure);
 		curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, $secure);
@@ -625,6 +637,8 @@ function download($url, $destPath = null, $extensions = null, $minSize = null, $
 {
 	if (!$url)
 		return null;
+	if (!preg_match("/^https?:\/\//i", trim($url)))
+		throw new \SilentException("The 'remote address' is not an acceptable URL!");
 
 	$objectName = preg_replace("/[\/\\\'\"\|\[\]\{\}\?]/", "", getUrlResource(urldecode($url)));
 
@@ -737,7 +751,7 @@ function downloadStream($destPath = null, $extensions = null, $minSize = null, $
 	if (!$object || !is_array($object))
 		return null;
 
-	$objectName = get($object, "name");
+	$objectName = preg_replace("/[\\\/\:\*\?\"\<\>\|]/", "_", get($object, "name"));
 	if (!$objectName)
 		throw new \SilentException("The 'file name' is not 'acceptable'!");
 	$allow = true;
@@ -752,8 +766,10 @@ function downloadStream($destPath = null, $extensions = null, $minSize = null, $
 			throw new \SilentException("The 'file size' is 'smaller than' " . Convert::ToCompactNumber(\_::$Back->MinimumFileSize) . "B!");
 		elseif ($objectSize > ($maxSize ?? \_::$Back->MaximumFileSize))
 			throw new \SilentException("The 'file size' is 'bigger than' " . Convert::ToCompactNumber(\_::$Back->MaximumFileSize) . "B!");
-	$chunk = get($object, "chunk") ?: 0;
-	$total = get($object, "total") ?: 1;
+	$chunk = max(0, intval(get($object, "chunk") ?: 0));
+	$total = max(1, intval(get($object, "total") ?: 1));
+	if ($chunk >= $total)
+		throw new \SilentException("The 'file chunk index' is not 'acceptable'!");
 
 	if (is_array($object))
 		$object = get($object, "data");
@@ -777,7 +793,9 @@ function downloadStream($destPath = null, $extensions = null, $minSize = null, $
 
 	$tmpdir = $destPath . "-tmp-$total" . DIRECTORY_SEPARATOR;
 	Storage::CreateDirectory($tmpdir, secure: false);
-	if (!Storage::SetFile($tmpdir . str_repeat("0", max(0, 20 - intval(pow($total, 1 / 10)))) . $chunk, $object))
+	$chunkWidth = max(1, strlen((string) max(0, (int) $total - 1)));
+	$chunkName = str_pad((string) $chunk, $chunkWidth, "0", STR_PAD_LEFT);
+	if (!Storage::SetFile($tmpdir . $chunkName, $object))
 		return false;
 	$parts = Storage::GetDirectory($tmpdir);
 	$rchc = count($parts);
@@ -786,7 +804,7 @@ function downloadStream($destPath = null, $extensions = null, $minSize = null, $
 		return true;
 	elseif ($rchc >= $total) {
 		Storage::DeleteFile($destPath);
-		sort($parts, SORT_ASC | SORT_STRING);
+		sort($parts, SORT_STRING);
 		$merged = Storage::MergeFiles($destPath, ...$parts);
 		Storage::DeleteDirectory($tmpdir);
 		if (!$merged)

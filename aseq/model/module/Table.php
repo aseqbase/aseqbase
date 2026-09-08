@@ -202,6 +202,8 @@ class Table extends Module
     public $UpdateAccess = 0;
 
     public string|null $Filter = null;
+    /** Optional normalizer for search phrases and searchable text values. */
+    public $FilterValueHandler = null;
     /**
      * An array of column Keys which could filter the table by each clicking on them cells
      * @var array
@@ -902,14 +904,16 @@ class Table extends Module
     public function FilterItems($items)
     {
         if ($this->Filter || $this->FilterGraph) {
-            if ($this->Filter)
-                $this->FilterPattern = \_::$Back->Query->ConvertToPattern($this->Filter);
+            $normalize = $this->FilterValueHandler;
+            $filter = is_callable($normalize) ? $normalize($this->Filter) : $this->Filter;
+            if ($filter)
+                $this->FilterPattern = \_::$Back->Query->ConvertToPattern($filter);
             return filter(
                 $items,
                 fn($value) => (!$this->FilterGraph || graphAnd($value, $this->FilterGraph))
-                && (!$this->Filter || take(
+                && (!$filter || take(
                     $value,
-                    fn($val, $key) => is_string($val) && preg_match($this->FilterPattern, $val)
+                    fn($val, $key) => is_string($val) && preg_match($this->FilterPattern, is_callable($normalize) ? $normalize($val) : $val)
                 )
                 )
             );

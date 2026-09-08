@@ -832,18 +832,34 @@ class Storage
 	{
 		$zip = new \ZipArchive();
 		$sourcePath = Storage::GetAbsolutePath($sourcePath);
-		if ($zip->open($sourcePath) === TRUE) {
-			$extractPath = $destDirectory ? Storage::GetAbsolutePath($destDirectory) : Storage::GetAbsolutePath(dirname($sourcePath));
-			if (!is_dir($extractPath))
-				$extractPath = Storage::CreateDirectory($extractPath, secure:false);
-			$extractPath = rtrim($extractPath, "\/\\");
-			$zip->extractTo($extractPath);
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$stat = $zip->statIndex($i);
-				yield $extractPath . DIRECTORY_SEPARATOR . $stat['name'];
-			}
-			$zip->close();
+		if (!is_file($sourcePath) || !is_readable($sourcePath))
+			return;
+		$openMode = defined('\\ZipArchive::CHECKCONS') ? \ZipArchive::CHECKCONS : null;
+		if ($zip->open($sourcePath, $openMode ?? 0) !== TRUE)
+			return;
+		$extractPath = $destDirectory ? Storage::GetAbsolutePath($destDirectory) : Storage::GetAbsolutePath(dirname($sourcePath));
+		if (!is_dir($extractPath))
+			$extractPath = Storage::CreateDirectory($extractPath, secure:false);
+		$extractPath = rtrim($extractPath, "\/\\");
+		$entries = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$stat = $zip->statIndex($i);
+			if (!($stat['name'] ?? null))
+				continue;
+			$name = str_replace(['\\', '/'], '/', $stat['name']);
+			if (preg_match('/(^|\/)(\.\.?)(\/|$)/', $name) || preg_match('/^[\/\\]/', $name))
+				continue;
+			$entries[] = $name;
 		}
+		if (empty($entries)) {
+			$zip->close();
+			return;
+		}
+		$zip->extractTo($extractPath);
+		foreach ($entries as $name) {
+			yield $extractPath . DIRECTORY_SEPARATOR . $name;
+		}
+		$zip->close();
 	}
 
 
