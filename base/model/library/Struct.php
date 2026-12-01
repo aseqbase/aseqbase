@@ -1789,7 +1789,7 @@ class Struct
                         menu.classList.add('active');
                     }
                 });
-                _('.menu.contextmenu>*:has(.menu.contextmenu)').on('mouseenter', function(e) {
+                _('.menu.contextmenu>*:has(.menu.contextmenu)').on('pointerenter', function(e) {
                     _(e.target).matches('>.menu.contextmenu').each(function(menu){
                         menu.style.display = 'absolute';
                         if(e.target.offsetTop + menu.offsetHeight > window.innerHeight) menu.style.top = e.target.offsetTop - menu.offsetHeight + 'px';
@@ -1799,7 +1799,7 @@ class Struct
                         menu.classList.add('active');
                     });
                 });
-                _('.menu.contextmenu>*:has(.menu.contextmenu)').on('mouseleave', function(e) {
+                _('.menu.contextmenu>*:has(.menu.contextmenu)').on('pointerleave', function(e) {
                     _(e.target).matches('>.menu.contextmenu').removeClass('active');
                 });
                 _(document).on('click', function(e) {
