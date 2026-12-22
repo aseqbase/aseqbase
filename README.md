@@ -133,12 +133,12 @@ Explore the ecosystem:
 
   1. Uninstall the framework and the constructed database using:
 		``` bash
-		> composer aseqbase:unistall
+		> composer aseqbase:uninstall
 		```
 		or
 		``` bash
   		> cd vendor/aseqbase/aseqbase
-		vendor/aseqbase/aseqbase> composer dev:unistall
+		vendor/aseqbase/aseqbase> composer dev:uninstall
 		```
   2. Follow the steps to finish the uninstallation of sources, database, etc.
   3. Enjoy...
