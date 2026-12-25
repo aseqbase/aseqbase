@@ -29,6 +29,15 @@ class Evaluate {
             }
 
             for (const element of elements) {
+                // Use the standards-based submit path so form validation and
+                // submit event handlers run. HTMLFormElement.submit() bypasses both.
+                if (action === "submit") {
+                    if (typeof element.requestSubmit === "function") {
+                        element.requestSubmit();
+                    }
+                    continue;
+                }
+
                 const method = element[action];
                 if (typeof method === "function") {
                     method.call(element);
