@@ -3523,7 +3523,7 @@ function __(mixed $value, bool $translating = true, bool $styling = false, bool|
 		is_array($value) ? join($separator, loop($value, fn($v) => __($v, $translating, $styling, $referring))) : $value
 	);
 
-	if (!\_::$Front)
+	if (!isset(\_::$Front))
 		return $value;
 	if ($translating && \_::$Front->AllowTranslate)
 		$value = \_::$Front->Translate->Get($value, $lang, $depth);
